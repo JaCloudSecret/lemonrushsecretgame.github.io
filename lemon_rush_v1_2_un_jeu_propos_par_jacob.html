@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lemon Rush V1.2 — un jeu proposé par Jacob</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cartoon: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-top: #fffef2;
+      --bg-mid: #fef9c3;
+      --bg-bot: #fde047;
+      --accent-main: #eab308;
+      --accent-soft: #fef08a;
+    }
+
+    body[data-act="1"] {
+      --bg-top: #fffef2;
+      --bg-mid: #fef9c3;
+      --bg-bot: #fde047;
+      --accent-main: #eab308;
+      --accent-soft: #fef08a;
+    }
+
+    body[data-act="2"] {
+      --bg-top: #f0fdf4;
+      --bg-mid: #dcfce7;
+      --bg-bot: #86efac;
+      --accent-main: #16a34a;
+      --accent-soft: #bbf7d0;
+    }
+
+    body[data-act="3"] {
+      --bg-top: #f0f9ff;
+      --bg-mid: #e0f2fe;
+      --bg-bot: #7dd3fc;
+      --accent-main: #0284c7;
+      --accent-soft: #bae6fd;
+    }
+
+    body[data-act="4"] {
+      --bg-top: #f5f3ff;
+      --bg-mid: #ede9fe;
+      --bg-bot: #c4b5fd;
+      --accent-main: #7c3aed;
+      --accent-soft: #ddd6fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 14%, var(--accent-soft) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.75) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      transition: background 0.6s ease;
+    }
+
+    .font-cartoon {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .toon-box {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 3px solid #0f172a;
+      box-shadow: 0 5px 0 #0f172a;
+    }
+
+    .toon-btn {
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .toon-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #0f172a;
+    }
+
+    .toon-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+
+    .toon-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-lemon {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 65%, #eab308 100%);
+      color: #0f172a;
+    }
+
+    @keyframes float-idle {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .lemon-float {
+      animation: float-idle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: pop-in 0.2s ease-out forwards;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(254, 249, 195, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+
+    /* Écran d'accueil & logo Lemon Rush */
+    .logo-lemon-rush {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      transform: rotate(-3.5deg);
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 48%, #eab308 82%, #ca8a04 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 2.5px #0f172a;
+      filter: drop-shadow(0 6px 0 #0f172a);
+    }
+
+    @keyframes bg-float-slow {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(8deg);
+      }
+    }
+
+    .bg-zest-item {
+      animation: bg-float-slow 5s ease-in-out infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body data-act="1" class="min-h-screen flex flex-col selection:bg-yellow-300">
+  <!-- ÉCRAN D'ACCUEIL PLEIN ÉCRAN : LEMON RUSH -->
+  <div id="homeScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 overflow-hidden bg-gradient-to-b from-yellow-50 via-amber-100 to-yellow-300">
+    <!-- Décors animés légers en arrière-plan -->
+    <div class="bg-zest-item absolute top-8 left-[8%] text-4xl sm:text-6xl opacity-60" style="animation-delay: 0s;">🍋</div>
+    <div class="bg-zest-item absolute top-16 right-[10%] text-3xl sm:text-5xl opacity-55" style="animation-delay: 1.1s;">🌿</div>
+    <div class="bg-zest-item absolute bottom-14 left-[12%] text-3xl sm:text-5xl opacity-55" style="animation-delay: 2.2s;">🫧</div>
+    <div class="bg-zest-item absolute bottom-10 right-[12%] text-4xl sm:text-6xl opacity-60" style="animation-delay: 0.7s;">✨</div>
+    <div class="bg-zest-item hidden sm:block top-1/2 left-[4%] text-4xl opacity-45" style="animation-delay: 1.7s;">🥤</div>
+    <div class="bg-zest-item hidden sm:block top-1/3 right-[5%] text-4xl opacity-45" style="animation-delay: 2.8s;">🍋</div>
+
+    <!-- Carte centrale du logo & actions -->
+    <div class="relative z-10 w-full max-w-xl toon-box rounded-[2rem] p-6 sm:p-9 text-center flex flex-col items-center gap-4 pop-in">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-200 border-2 border-slate-900 text-xs font-extrabold text-slate-900 shadow-[0_2px_0_#0f172a]">
+        <span>🍋</span>
+        <span>4 Actes • 28 Inventions • Rush &amp; Prestige</span>
+      </div>
+
+      <!-- Logo stylisé Lemon Rush + sous-titre proposé par Jacob -->
+      <div class="flex flex-col items-center my-1">
+        <div class="flex items-center justify-center gap-2 sm:gap-3">
+          <span class="lemon-float text-4xl sm:text-5xl" aria-hidden="true">🍋</span>
+          <h2 class="logo-lemon-rush text-5xl sm:text-7xl leading-none select-none">
+            Lemon Rush
+          </h2>
+          <span class="font-cartoon text-base sm:text-xl font-bold px-2.5 py-1 rounded-xl bg-amber-300 border-2 border-slate-900 shadow-[0_3px_0_#0f172a] text-slate-900 select-none">
+            V1.2
+          </span>
+          <span class="lemon-float text-4xl sm:text-5xl" style="animation-delay: 0.6s;" aria-hidden="true">⚡</span>
+        </div>
+        <p class="mt-2.5 text-sm sm:text-base font-extrabold tracking-wide text-slate-800 bg-yellow-200/90 px-4 py-1 rounded-full border-2 border-slate-900">
+          un jeu proposé par Jacob
+        </p>
+      </div>
+
+      <p class="text-xs sm:text-sm font-semibold text-slate-600 max-w-md leading-relaxed">
+        Presse des citrons, monte ton empire de la citronnade du trottoir jusqu'aux étoiles, négocie sur le marché et déclenche des Rushs explosifs !
+      </p>
+
+      <div id="homeSaveSummary" class="hidden w-full rounded-2xl border-2 border-slate-900 bg-amber-50 px-3.5 py-2 text-xs font-bold text-slate-700 flex items-center justify-between flex-wrap gap-1">
+        <span>💾 Sauvegarde détectée : <strong id="homeSaveAct" class="text-slate-900">Acte 1</strong></span>
+        <span>💰 <strong id="homeSaveCoins" class="text-amber-800">0</strong> • ✨ <strong id="homeSaveGold" class="text-amber-700">0</strong></span>
+      </div>
+
+      <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+        <button id="homePlayBtn" type="button" class="toon-btn btn-lemon w-full sm:w-auto flex-1 py-3.5 px-6 rounded-2xl font-cartoon text-lg sm:text-xl font-bold cursor-pointer">
+          ▶ Jouer / Continuer
+        </button>
+        <button id="homeNewGameBtn" type="button" class="hidden toon-btn bg-white w-full sm:w-auto py-3.5 px-5 rounded-2xl font-cartoon text-sm sm:text-base font-bold cursor-pointer">
+          🆕 Nouvelle partie
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANDEAU SUPÉRIEUR FIXE -->
+  <header class="sticky top-0 z-30 px-3 py-2.5 sm:px-6 bg-white/85 backdrop-blur-md border-b-3 border-slate-900">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- Identité & Acte courant -->
+      <div class="flex items-center gap-2.5">
+        <div class="lemon-float w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-yellow-300 border-2.5 border-slate-900 flex items-center justify-center text-2xl shadow-[0_3px_0_#0f172a]">
+          🍋
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-cartoon text-lg sm:text-2xl font-bold leading-none text-slate-900">LEMON RUSH V1.2</h1>
+            <span id="actBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-yellow-300 border-2 border-slate-900 text-slate-900">
+              Acte 1/4 : Kiosque du Trottoir
+            </span>
+          </div>
+          <p id="humorTicker" class="text-[11px] sm:text-xs font-semibold text-amber-900/80 mt-0.5 line-clamp-1">
+            « Un citron par jour éloigne le médecin... surtout si tu le lances fort. »
+          </p>
+        </div>
+      </div>
+
+      <!-- Ressources clés -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="toon-box rounded-2xl px-3 py-1.5 flex items-center gap-2">
+          <span class="text-lg">🍋</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500 leading-none">Citrons</div>
+            <div id="hudLemons" class="font-cartoon text-sm sm:text-base font-bold text-slate-900 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="toon-box rounded-2xl px-3 py-1.5 flex items-center gap-2">
+          <span class="text-lg">💰</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500 leading-none">Pièces Zest</div>
+            <div id="hudCoins" class="font-cartoon text-sm sm:text-base font-bold text-amber-700 tabular-nums">15</div>
+          </div>
+        </div>
+
+        <div class="toon-box rounded-2xl px-3 py-1.5 flex items-center gap-2">
+          <span class="text-lg">⚡</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-slate-500 leading-none">Flux / sec</div>
+            <div id="hudRates" class="font-cartoon text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">+0.0 🍋/s • +0.0 💰/s</div>
+          </div>
+        </div>
+
+        <div class="toon-box rounded-2xl px-3 py-1.5 flex items-center gap-1.5 bg-amber-100">
+          <span class="text-lg">✨</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-900 leading-none">Zestes d'Or</div>
+            <div id="hudPrestige" class="font-cartoon text-sm sm:text-base font-bold text-amber-800 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- Chronomètre & contrôles -->
+        <div class="flex items-center gap-1.5">
+          <div class="hidden md:flex toon-box rounded-2xl px-3 py-1.5 items-center gap-1.5 text-xs font-extrabold text-slate-700" title="Temps de jeu actif cumulé">
+            <span>⏱️</span>
+            <span id="hudPlayTime" class="tabular-nums">00:00</span>
+          </div>
+
+          <button id="homeOpenBtn" type="button" class="toon-btn bg-yellow-100 rounded-xl px-2.5 py-2 text-xs font-extrabold cursor-pointer" title="Écran d'accueil Lemon Rush">
+            🏠
+          </button>
+
+          <button id="soundToggleBtn" type="button" class="toon-btn bg-white rounded-xl p-2 text-sm font-bold cursor-pointer" title="Activer/Couper les sons (Touche M)">
+            <span id="soundIcon">🔊</span>
+          </button>
+
+          <button id="saveNowBtn" type="button" class="toon-btn bg-emerald-200 rounded-xl px-2.5 py-2 text-xs font-extrabold cursor-pointer" title="Sauvegarder maintenant">
+            💾
+          </button>
+
+          <button id="resetBtn" type="button" class="toon-btn bg-rose-100 text-rose-800 rounded-xl px-2.5 py-2 text-xs font-extrabold cursor-pointer" title="Réinitialiser la sauvegarde (double clic)">
+            <span id="resetLabel">Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-4 sm:px-6 sm:py-5 flex flex-col gap-4">
+    <!-- BARRE DE PROGRESSION DES 4 ACTES & OBJECTIF DE CAMPAGNE -->
+    <section class="toon-box rounded-3xl p-3.5 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-900 text-yellow-300">
+              Objectif Empire (~2h de jeu)
+            </span>
+            <span id="actObjectiveText" class="text-xs sm:text-sm font-bold text-slate-800">
+              Vends de la citronnade et débloque l'Usine à Zeste Turbo !
+            </span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-3.5 border-2 border-slate-900 overflow-hidden">
+            <div id="actProgressBar" class="h-full bg-gradient-to-r from-yellow-400 via-amber-400 to-lime-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="text-xs font-bold bg-amber-50 border-2 border-slate-900 rounded-xl px-3 py-1.5">
+            Total Pièces gagnées : <span id="totalCoinsEver" class="font-cartoon text-sm text-amber-800">15</span>
+          </div>
+          <button id="advanceActBtn" type="button" class="toon-btn btn-lemon rounded-xl px-3.5 py-2 text-xs sm:text-sm font-cartoon font-bold cursor-pointer hidden">
+            🚀 Passer à l'Acte Suivant !
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Jalons visuels d'Actes -->
+      <div id="actsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
+    </section>
+
+    <!-- ONGLETS PRINCIPAUX -->
+    <nav class="flex items-center gap-2 overflow-x-auto pb-1 custom-scroll">
+      <button data-tab="atelier" class="tab-btn toon-btn btn-lemon rounded-2xl px-4 py-2.5 font-cartoon text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer">
+        🍋 Atelier &amp; Production
+      </button>
+      <button data-tab="upgrades" class="tab-btn toon-btn bg-white rounded-2xl px-4 py-2.5 font-cartoon text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer">
+        🔬 Améliorations &amp; Labo <span id="upgradesCountBadge" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-amber-200 border border-slate-900">0</span>
+      </button>
+      <button data-tab="market" class="tab-btn toon-btn bg-white rounded-2xl px-4 py-2.5 font-cartoon text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer">
+        📈 Marché &amp; Contrats
+      </button>
+      <button data-tab="prestige" class="tab-btn toon-btn bg-white rounded-2xl px-4 py-2.5 font-cartoon text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer">
+        🏆 Succès &amp; Prestige
+      </button>
+    </nav>
+
+    <!-- ONGLET 1 : ATELIER, RUSH DE PRESSAGE & BÂTIMENTS -->
+    <section id="tab-atelier" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Colonne Gauche : Récolte + Pressage + Mini-jeu Rush de Pressage -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="toon-box rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-cartoon text-xl font-bold text-slate-900">Poste de Pressage</h2>
+              <p class="text-xs font-semibold text-slate-600">Récolte des citrons, presse-les et encaisse des Pièces Zest !</p>
+            </div>
+            <span id="boostStatusBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-300 border-2 border-slate-900 text-slate-900">
+              BOOST x2 !
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="harvestLemonBtn" type="button" class="toon-btn btn-lemon rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer">
+              <span class="text-3xl">🍋</span>
+              <span class="font-cartoon text-base font-bold">Récolter Citron</span>
+              <span id="harvestPowerLabel" class="text-xs font-extrabold text-amber-950">+1 Citron / clic</span>
+            </button>
+
+            <button id="squeezeLemonBtn" type="button" class="toon-btn bg-lime-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer">
+              <span class="text-3xl">🥤</span>
+              <span class="font-cartoon text-base font-bold">Presser &amp; Vendre</span>
+              <span id="squeezePowerLabel" class="text-xs font-extrabold text-emerald-950">Presse jusqu'à 10 🍋</span>
+            </button>
+          </div>
+
+          <!-- Mini-jeu : RUSH DE PRESSAGE -->
+          <div class="rounded-2xl border-2.5 border-slate-900 bg-amber-50/90 p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="font-cartoon text-base font-bold text-slate-900 flex items-center gap-1.5">
+                  <span>⚡ Rush de Pressage</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-yellow-300 border border-slate-900">Mini-jeu</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-600">
+                  Clique les citrons 🍋 &amp; dorés ✨, évite les piments 🌶️ &amp; citrons pourris 🤢 !
+                </p>
+              </div>
+
+              <button id="startRushBtn" type="button" class="toon-btn bg-amber-300 rounded-xl px-3 py-2 text-xs font-cartoon font-bold cursor-pointer">
+                Lancer (12s)
+              </button>
+            </div>
+
+            <!-- Arène interactive du mini-jeu -->
+            <div id="rushArena" class="relative w-full h-44 sm:h-48 rounded-2xl border-2.5 border-slate-900 bg-gradient-to-b from-sky-100 via-yellow-50 to-amber-100 overflow-hidden">
+              <div id="rushHudOverlay" class="hidden absolute top-2 left-2 right-2 z-10 flex items-center justify-between pointer-events-none text-xs font-extrabold">
+                <span class="px-2.5 py-1 rounded-full bg-white/90 border-2 border-slate-900">⏱️ <span id="rushTimer">12.0</span>s</span>
+                <span class="px-2.5 py-1 rounded-full bg-yellow-300 border-2 border-slate-900">🍋 Rush : <span id="rushScore">0</span></span>
+              </div>
+
+              <div id="rushIdlePlaceholder" class="w-full h-full flex flex-col items-center justify-center text-center p-3">
+                <span class="text-2xl mb-1">🍋⚡🌶️</span>
+                <p class="text-xs font-bold text-slate-700">
+                  Appuie sur <strong>Lancer (12s)</strong> pour déclencher une pluie de citrons bonus et un boost de production !
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Journal comique du Grand Maître du Zeste -->
+        <div class="toon-box rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-cartoon text-base font-bold text-slate-900">📜 Carnet du Grand Maître</h3>
+            <span class="text-[11px] font-bold text-slate-500">Chroniques acides</span>
+          </div>
+          <div id="humorLog" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll text-xs font-medium text-slate-700 pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Colonne Droite : Unités & Installations de Production (par Acte + globales) -->
+      <div class="lg:col-span-7 toon-box rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+          <div>
+            <h2 class="font-cartoon text-xl font-bold text-slate-900">Installations &amp; Équipe Zestée</h2>
+            <p class="text-xs font-semibold text-slate-600">Produisent automatiquement des citrons et/ou des Pièces Zest chaque seconde.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-buy-qty="1" class="buy-qty-btn toon-btn btn-lemon rounded-xl px-2.5 py-1 text-xs font-extrabold cursor-pointer">x1</button>
+            <button data-buy-qty="10" class="buy-qty-btn toon-btn bg-white rounded-xl px-2.5 py-1 text-xs font-extrabold cursor-pointer">x10</button>
+          </div>
+        </div>
+
+        <div id="generatorsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[620px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : AMÉLIORATIONS & INVENTIONS LOUFOQUES -->
+    <section id="tab-upgrades" class="tab-panel hidden toon-box rounded-3xl p-4 sm:p-5">
+      <div class="mb-4">
+        <h2 class="font-cartoon text-xl sm:text-2xl font-bold text-slate-900">Laboratoire d'Inventions &amp; Améliorations</h2>
+        <p class="text-xs sm:text-sm font-semibold text-slate-600">
+          28 améliorations absurdes et puissantes pour multiplier le clic, la production et l'efficacité de la citronnade.
+        </p>
+      </div>
+      <div id="upgradesList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 max-h-[640px] overflow-y-auto custom-scroll pr-1"></div>
+    </section>
+
+    <!-- ONGLET 3 : MARCHÉ DU ZESTE & CONTRATS -->
+    <section id="tab-market" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 toon-box rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="font-cartoon text-xl font-bold text-slate-900">📈 Marché Boursier du Zeste</h2>
+            <p class="text-xs font-semibold text-slate-600">
+              Le cours du citron fluctue toutes les 25 secondes avec des événements loufoques !
+            </p>
+          </div>
+          <div class="text-right bg-amber-100 border-2 border-slate-900 rounded-2xl px-3 py-1.5">
+            <div class="text-[10px] font-extrabold uppercase text-amber-900">Cours actuel</div>
+            <div id="marketPriceDisplay" class="font-cartoon text-lg font-bold text-slate-900">1.00 💰 / 🍋</div>
+          </div>
+        </div>
+
+        <div id="marketEventBanner" class="rounded-2xl border-2 border-slate-900 bg-yellow-100 p-3 text-xs sm:text-sm font-bold text-slate-900">
+          🌤️ Tendance normale : Les passants ont soif d'un petit verre frais.
+        </div>
+
+        <div class="text-xs font-bold text-slate-600 flex items-center justify-between">
+          <span>Prochaine fluctuation dans : <span id="marketCountdown" class="font-cartoon text-slate-900">25s</span></span>
+          <span>Stock actuel : <span id="marketStockDisplay" class="font-cartoon text-slate-900">0 🍋</span></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button id="sell10LemonsBtn" type="button" class="toon-btn bg-lime-200 rounded-2xl p-3 text-xs font-extrabold cursor-pointer">
+            Vendre 10 🍋
+          </button>
+          <button id="sellHalfLemonsBtn" type="button" class="toon-btn btn-lemon rounded-2xl p-3 text-xs font-extrabold cursor-pointer">
+            Vendre 50% 🍋
+          </button>
+          <button id="sellAllLemonsBtn" type="button" class="toon-btn bg-amber-300 rounded-2xl p-3 text-xs font-extrabold cursor-pointer">
+            Tout Vendre (100%)
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 toon-box rounded-3xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="font-cartoon text-xl font-bold text-slate-900">📋 Contrats Râleurs &amp; VIP</h3>
+          <p class="text-xs font-semibold text-slate-600">Livre des citrons ou des pièces contre des récompenses juteuses.</p>
+        </div>
+        <div id="contractsList" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4 : SUCCÈS, STATISTIQUES & PRESTIGE (ZESTES D'OR) -->
+    <section id="tab-prestige" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Prestige : Édition Zeste d'Or -->
+      <div class="lg:col-span-5 toon-box rounded-3xl p-4 sm:p-5 space-y-4 bg-gradient-to-b from-amber-50 to-yellow-100/80">
+        <div class="flex items-center justify-between">
+          <h2 class="font-cartoon text-xl font-bold text-slate-900">✨ Pressage Suprême</h2>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-300 border-2 border-slate-900">Prestige</span>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">
+          Réinitialise tes citrons, pièces et installations actuelles pour recevoir des <strong>Zestes d'Or ✨</strong> permanents. Chaque Zeste d'Or ajoute <strong>+8% de production et de clic</strong> à vie !
+        </p>
+
+        <div class="rounded-2xl border-2 border-slate-900 bg-white p-3.5 space-y-1.5 text-xs font-bold">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Zestes d'Or actuels :</span>
+            <span id="prestigeCurrentGold" class="font-cartoon text-base text-amber-700">0 ✨</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Bonus permanent actif :</span>
+            <span id="prestigeBonusPct" class="font-cartoon text-base text-emerald-700">+0%</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-slate-200">
+            <span class="text-slate-600">Zestes d'Or à gagner maintenant :</span>
+            <span id="prestigeGainPreview" class="font-cartoon text-base text-amber-600">+0 ✨</span>
+          </div>
+          <div class="text-[11px] text-slate-500 pt-1">
+            Prochain Zeste d'Or à <span id="prestigeNextThreshold" class="font-extrabold text-slate-800">50 000</span> pièces cumulées.
+          </div>
+        </div>
+
+        <button id="doPrestigeBtn" type="button" class="toon-btn btn-lemon w-full py-3 px-4 rounded-2xl font-cartoon text-base font-bold cursor-pointer" disabled>
+          ✨ Activer le Pressage Suprême
+        </button>
+
+        <!-- Statistiques détaillées -->
+        <div class="rounded-2xl border-2 border-slate-900 bg-white p-3.5 space-y-1 text-xs font-semibold text-slate-700">
+          <div class="font-cartoon text-sm font-bold text-slate-900 mb-1">📊 Statistiques d'Empire</div>
+          <div class="flex justify-between"><span>Clics de récolte :</span><span id="statClicks" class="font-bold">0</span></div>
+          <div class="flex justify-between"><span>Citrons récoltés au total :</span><span id="statTotalLemons" class="font-bold">0</span></div>
+          <div class="flex justify-between"><span>Mini-jeux Rush terminés :</span><span id="statRushes" class="font-bold">0</span></div>
+          <div class="flex justify-between"><span>Prestiges effectués :</span><span id="statPrestiges" class="font-bold">0</span></div>
+        </div>
+      </div>
+
+      <!-- Succès & Objectifs à long terme -->
+      <div class="lg:col-span-7 toon-box rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-cartoon text-xl font-bold text-slate-900">🏆 Succès &amp; Distinctions</h2>
+            <p class="text-xs font-semibold text-slate-600">Chaque succès débloqué offre un bonus permanent de +2% sur toute la production !</p>
+          </div>
+          <span id="achievementsProgressText" class="font-cartoon text-sm font-bold px-3 py-1 rounded-full bg-amber-200 border-2 border-slate-900">0 / 0</span>
+        </div>
+
+        <div id="achievementsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * L'EMPIRE ZESTÉ (Lemon Empire / Citronnade Folle 2)
+     * Jeu de gestion & arcade longue durée (~2h+) dans un seul fichier HTML
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'empireZeste_save_v1';
+
+      // --- 1. AUDIO SYNTHÉTIQUE WEB AUDIO API ---
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        beep(freq = 520, endFreq = 720, duration = 0.09, type = 'sine', vol = 0.1) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.01);
+          } catch (e) {}
+        }
+        click() { this.beep(520, 780, 0.07, 'triangle', 0.09); }
+        coin() { this.beep(660, 990, 0.11, 'sine', 0.11); }
+        buy() { this.beep(440, 660, 0.13, 'triangle', 0.12); }
+        bad() { this.beep(230, 95, 0.18, 'sawtooth', 0.12); }
+        fanfare() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => this.beep(f, f * 1.05, 0.16, 'triangle', 0.11), i * 95);
+          });
+        }
+      }
+
+      // --- 2. DONNÉES DU JEU : 4 ACTES, INSTALLATIONS, 28 AMÉLIORATIONS, CONTRATS, SUCCÈS ---
+      const ACTS = [
+        {
+          id: 1,
+          name: 'Kiosque du Trottoir',
+          icon: '🍋',
+          goalCoins: 2500,
+          goalLabel: 'Atteindre 2 500 Pièces Zest cumulées',
+          desc: 'Récolte manuelle, premiers clients râleurs et presse-agrumes à manivelle.'
+        },
+        {
+          id: 2,
+          name: 'Usine à Zeste Turbo',
+          icon: '🏭',
+          goalCoins: 85000,
+          goalLabel: 'Atteindre 85 000 Pièces Zest cumulées',
+          desc: 'Presse-agrumes à réaction, tapis roulants et ouvriers citrons survoltés.'
+        },
+        {
+          id: 3,
+          name: 'Labo Quantique',
+          icon: '🧪',
+          goalCoins: 2400000,
+          goalLabel: 'Atteindre 2,4M Pièces Zest cumulées',
+          desc: 'Citrons radioactifs qui brillent dans le noir, glaçons éternels et bulles antigravité.'
+        },
+        {
+          id: 4,
+          name: 'Galaxie de la Citronnade',
+          icon: '🌌',
+          goalCoins: 75000000,
+          goalLabel: 'Atteindre 75M Pièces Zest cumulées (Empire Cosmique)',
+          desc: 'Stations orbitales, comètes glacées et domination acide intergalactique.'
+        }
+      ];
+
+      // Courbe équilibrée pour ~2 heures de jeu actif avec actes, améliorations et prestige
+      const GENERATORS = [
+        { id: 'stand', act: 1, name: 'Tabouret & Pichet', icon: '🥤', baseCost: 15, mult: 1.15, lemonsSec: 0.6, coinsSec: 0.4, joke: 'Attire les passants qui ont oublié leur gourde.' },
+        { id: 'press_man', act: 1, name: 'Presse à Bras Râleur', icon: '💪', baseCost: 90, mult: 1.16, lemonsSec: 2.2, coinsSec: 1.5, joke: 'Fait craquer le poignet mais pas le moral.' },
+        { id: 'kid_seller', act: 1, name: 'Vendeur en Trottinette', icon: '🛴', baseCost: 420, mult: 1.17, lemonsSec: 7.5, coinsSec: 5.5, joke: 'Livre des verres sans renverser... presque.' },
+
+        { id: 'conveyor', act: 2, name: 'Tapis Roulant Acide', icon: '⚙️', baseCost: 2200, mult: 1.17, lemonsSec: 28, coinsSec: 22, joke: 'Les citrons défilent plus vite qu\'un lundi matin.' },
+        { id: 'jet_juicer', act: 2, name: 'Presse-Agrumes à Réaction', icon: '🚀', baseCost: 11000, mult: 1.18, lemonsSec: 110, coinsSec: 85, joke: 'Propulse le jus jusqu\'au plafond de l\'usine.' },
+        { id: 'lemon_workers', act: 2, name: 'Brigade de Citrons Ouvriers', icon: '👷', baseCost: 48000, mult: 1.18, lemonsSec: 420, coinsSec: 340, joke: 'Exigent des pauses à l\'ombre et des glaçons.' },
+
+        { id: 'glow_lemon', act: 3, name: 'Cuve à Citrons Phosphorescents', icon: '☢️', baseCost: 220000, mult: 1.19, lemonsSec: 1650, coinsSec: 1350, joke: 'Éclaire l\'atelier la nuit sans payer d\'électricité.' },
+        { id: 'eternal_ice', act: 3, name: 'Glaçon Éternel Cryo', icon: '🧊', baseCost: 980000, mult: 1.19, lemonsSec: 6400, coinsSec: 5200, joke: 'Ne fond jamais, même face à un jeu de mots tiède.' },
+        { id: 'antigrav_bubble', act: 3, name: 'Bulles Antigravité', icon: '🫧', baseCost: 4200000, mult: 1.20, lemonsSec: 24500, coinsSec: 20500, joke: 'Des bulles qui flottent jusqu\'au plafond.' },
+
+        { id: 'orbital_station', act: 4, name: 'Station Orbitale Zest-1', icon: '🛸', baseCost: 18000000, mult: 1.20, lemonsSec: 95000, coinsSec: 82000, joke: 'Refroidit la citronnade dans le vide spatial.' },
+        { id: 'icy_comet', act: 4, name: 'Comète Sorbet Citron', icon: '☄️', baseCost: 85000000, mult: 1.21, lemonsSec: 380000, coinsSec: 330000, joke: 'Traverse les galaxies avec un parfum d\'agrume.' },
+        { id: 'cosmic_emperor', act: 4, name: 'Nébuleuse du Grand Zeste', icon: '🌌', baseCost: 360000000, mult: 1.22, lemonsSec: 1550000, coinsSec: 1380000, joke: 'L\'univers entier a désormais du pep\'s.' }
+      ];
+
+      // 28 améliorations & inventions loufoques
+      const UPGRADES = [
+        { id: 'u1', name: 'Couteau Bien Aiguisé', cost: 60, icon: '🔪', desc: 'Clic récolte +2 citrons de base.', effect: (g) => { g.clickBase += 2; } },
+        { id: 'u2', name: 'Sucre Vanillé Magique', cost: 140, icon: '🧂', desc: 'Vente manuelle +25% de pièces.', effect: (g) => { g.sellMult *= 1.25; } },
+        { id: 'u3', name: 'Pancarte "Citronnade 100% Vraie"', cost: 300, icon: '🪧', desc: 'Production globale +20%.', effect: (g) => { g.prodMult *= 1.20; } },
+        { id: 'u4', name: 'Gants Anti-Éclaboussures', cost: 650, icon: '🧤', desc: 'Clic récolte x1.5.', effect: (g) => { g.clickMult *= 1.5; } },
+        { id: 'u5', name: 'Pailles en Spirale Rigolotes', cost: 1400, icon: '🥤', desc: 'Vente manuelle +30%.', effect: (g) => { g.sellMult *= 1.30; } },
+        { id: 'u6', name: 'Huile de Coude en Bidon', cost: 3200, icon: '🛢️', desc: 'Production globale +25%.', effect: (g) => { g.prodMult *= 1.25; } },
+        { id: 'u7', name: 'Cloche à Ding-Ding', cost: 7500, icon: '🔔', desc: 'Clic récolte +15 citrons de base.', effect: (g) => { g.clickBase += 15; } },
+        { id: 'u8', name: 'Zesteur à Double Lame', cost: 16000, icon: '⚡', desc: 'Production globale +30%.', effect: (g) => { g.prodMult *= 1.30; } },
+        { id: 'u9', name: 'Tapis Huilé au Citron', cost: 36000, icon: '✨', desc: 'Vente manuelle +35%.', effect: (g) => { g.sellMult *= 1.35; } },
+        { id: 'u10', name: 'Casque de Sécurité Acide', cost: 80000, icon: '⛑️', desc: 'Production globale +35%.', effect: (g) => { g.prodMult *= 1.35; } },
+        { id: 'u11', name: 'Turbo-Moteur de Rechange', cost: 185000, icon: '🏎️', desc: 'Clic récolte x1.8.', effect: (g) => { g.clickMult *= 1.8; } },
+        { id: 'u12', name: 'Réservoir de Menthe Givré', cost: 420000, icon: '🌿', desc: 'Production globale +40%.', effect: (g) => { g.prodMult *= 1.40; } },
+        { id: 'u13', name: 'Centrifugeuse à Pulpe', cost: 950000, icon: '🌀', desc: 'Vente manuelle +45%.', effect: (g) => { g.sellMult *= 1.45; } },
+        { id: 'u14', name: 'Botte Secrète du Grand Maître', cost: 2200000, icon: '🥾', desc: 'Clic récolte +250 citrons de base.', effect: (g) => { g.clickBase += 250; } },
+        { id: 'u15', name: 'Réacteur à Zeste Comprimé', cost: 5000000, icon: '🔥', desc: 'Production globale +45%.', effect: (g) => { g.prodMult *= 1.45; } },
+        { id: 'u16', name: 'Rayon Pressage Instantané', cost: 11500000, icon: '🔦', desc: 'Production globale +50%.', effect: (g) => { g.prodMult *= 1.50; } },
+        { id: 'u17', name: 'Glaçon Quantique Zéro Kelvin', cost: 26000000, icon: '❄️', desc: 'Vente manuelle +50%.', effect: (g) => { g.sellMult *= 1.50; } },
+        { id: 'u18', name: 'Téléporteur de Tranches', cost: 58000000, icon: '🌀', desc: 'Clic récolte x2.2.', effect: (g) => { g.clickMult *= 2.2; } },
+        { id: 'u19', name: 'Champ Magnétique à Citrons', cost: 130000000, icon: '🧲', desc: 'Production globale +55%.', effect: (g) => { g.prodMult *= 1.55; } },
+        { id: 'u20', name: 'Distillateur de Nuages Acides', cost: 290000000, icon: '☁️', desc: 'Production globale +60%.', effect: (g) => { g.prodMult *= 1.60; } },
+        { id: 'u21', name: 'Bouclier Anti-Piment', cost: 650000000, icon: '🛡️', desc: 'Rush de Pressage : +50% de gains.', effect: (g) => { g.rushMult *= 1.5; } },
+        { id: 'u22', name: 'Propulseur Solaire Citronné', cost: 1450000000, icon: '☀️', desc: 'Production globale +65%.', effect: (g) => { g.prodMult *= 1.65; } },
+        { id: 'u23', name: 'Parfum "Zest Galactique"', cost: 3200000000, icon: '💫', desc: 'Vente manuelle +65%.', effect: (g) => { g.sellMult *= 1.65; } },
+        { id: 'u24', name: 'Supernova de Citronnade', cost: 7200000000, icon: '💥', desc: 'Production globale +75%.', effect: (g) => { g.prodMult *= 1.75; } },
+        { id: 'u25', name: 'Main Bionic du Presseur', cost: 16000000000, icon: '🦾', desc: 'Clic récolte +5 000 citrons de base.', effect: (g) => { g.clickBase += 5000; } },
+        { id: 'u26', name: 'Couronne en Écorce d\'Or', cost: 35000000000, icon: '👑', desc: 'Production globale +80%.', effect: (g) => { g.prodMult *= 1.80; } },
+        { id: 'u27', name: 'Multivers de Tarte au Citron', cost: 78000000000, icon: '🥧', desc: 'Vente manuelle +80%.', effect: (g) => { g.sellMult *= 1.80; } },
+        { id: 'u28', name: 'Loi Universelle du Zest', cost: 180000000000, icon: '🌟', desc: 'Production globale x2 !', effect: (g) => { g.prodMult *= 2.0; } }
+      ];
+
+      const MARKET_EVENTS = [
+        { mult: 1.45, text: '🔥 Canicule sur les terrasses ! Tout le monde veut un verre glacé (+45% cours).' },
+        { mult: 1.75, text: '🥧 Ruée vers la tarte au citron ! Les pâtissiers paient rubis sur l\'ongle (+75% cours).' },
+        { mult: 0.72, text: '🌧️ Averse surprise ! Les passants préfèrent rester au sec (-28% cours).' },
+        { mult: 1.25, text: '😂 Concours de grimaces au citron ! Les curieux affluent (+25% cours).' },
+        { mult: 1.0, text: '🌤️ Cours équilibré : le marché du zeste respire tranquillement.' }
+      ];
+
+      const HUMOR_QUOTES = [
+        '« Un citron par jour éloigne le médecin... surtout si tu le lances fort. »',
+        '« Pressé comme un citron sous pression fiscale, mais toujours souriant. »',
+        '« Si la vie te donne des citrons, fais-en un empire intergalactique. »',
+        '« Attention aux piments : ils n\'ont aucun sens de l\'humour. »',
+        '« Le secret d\'une bonne citronnade ? Un soupçon de folie et beaucoup de glaçons. »'
+      ];
+
+      const ACHIEVEMENTS = [
+        { id: 'a1', name: 'Première Goutte', desc: 'Récolter 50 citrons au total.', check: (s) => s.totalLemons >= 50 },
+        { id: 'a2', name: 'Tirelire Jaune', desc: 'Cumuler 1 000 Pièces Zest.', check: (s) => s.totalCoins >= 1000 },
+        { id: 'a3', name: 'Presseur Rapide', desc: 'Lancer 3 mini-jeux Rush de Pressage.', check: (s) => s.rushesPlayed >= 3 },
+        { id: 'a4', name: 'Usine en Route', desc: 'Atteindre l\'Acte 2 (Usine à Zeste Turbo).', check: (s) => s.act >= 2 },
+        { id: 'a5', name: 'Scientifique Acide', desc: 'Atteindre l\'Acte 3 (Labo Quantique).', check: (s) => s.act >= 3 },
+        { id: 'a6', name: 'Maître des Étoiles', desc: 'Atteindre l\'Acte 4 (Galaxie de la Citronnade).', check: (s) => s.act >= 4 },
+        { id: 'a7', name: 'Inventeur Fou', desc: 'Acheter 10 améliorations.', check: (s) => s.upgrades.length >= 10 },
+        { id: 'a8', name: 'Génie du Zeste', desc: 'Acheter 22 améliorations.', check: (s) => s.upgrades.length >= 22 },
+        { id: 'a9', name: 'Première Dorure', desc: 'Effectuer 1 Pressage Suprême (Prestige).', check: (s) => s.prestiges >= 1 },
+        { id: 'a10', name: 'Légende Zestée', desc: 'Cumuler 50 000 000 Pièces Zest au total.', check: (s) => s.totalCoins >= 50000000 }
+      ];
+
+      // --- 3. ÉTAT DU JEU & SAUVEGARDE ---
+      class LemonEmpireGame {
+        constructor() {
+          this.sfx = new SoundFX();
+          this.state = this.defaultState();
+          this.buyQty = 1;
+          this.activeTab = 'atelier';
+          this.marketPrice = 1.0;
+          this.marketTimer = 25;
+          this.marketEvent = MARKET_EVENTS[4];
+          this.boostTimer = 0;
+
+          // Mini-jeu Rush de Pressage
+          this.rushActive = false;
+          this.rushTimeLeft = 0;
+          this.rushScore = 0;
+          this.rushSpawnTimer = 0;
+          this.rushTargets = [];
+
+          // Contrats dynamiques
+          this.contracts = [];
+
+          // Sécurité double-clic Reset
+          this.resetConfirmPending = false;
+          this.resetConfirmTimeout = null;
+
+          this.loadGame();
+          this.generateContracts();
+          this.bindUI();
+          this.recomputeModifiers();
+          this.renderAll();
+          this.updateHomeScreenState();
+
+          this.lastFrame = performance.now();
+          this.humorTimer = 14;
+          this.saveTimer = 10;
+          requestAnimationFrame((t) => this.loop(t));
+        }
+
+        defaultState() {
+          const counts = {};
+          GENERATORS.forEach((g) => { counts[g.id] = 0; });
+          return {
+            act: 1,
+            lemons: 10,
+            coins: 15,
+            totalCoins: 15,
+            totalLemons: 10,
+            clicks: 0,
+            rushesPlayed: 0,
+            prestiges: 0,
+            prestigeGold: 0,
+            playSeconds: 0,
+            counts,
+            upgrades: [],
+            achievements: [],
+            humorLog: [
+              '🍋 Bienvenue dans Lemon Rush ! Récolte des citrons, presse-les et bâtis ton empire.'
+            ]
+          };
+        }
+
+        saveGame(showToast = false) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+            this.updateHomeScreenState();
+            if (showToast) {
+              this.toast('💾 Partie sauvegardée !');
+            }
+          } catch (e) {}
+        }
+
+        loadGame() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return;
+            const base = this.defaultState();
+            this.state = {
+              ...base,
+              ...parsed,
+              counts: { ...base.counts, ...(parsed.counts || {}) },
+              upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : [],
+              achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+              humorLog: Array.isArray(parsed.humorLog) && parsed.humorLog.length > 0
+                ? parsed.humorLog
+                : base.humorLog
+            };
+          } catch (e) {}
+        }
+
+        hasSavedProgress() {
+          try {
+            return Boolean(localStorage.getItem(STORAGE_KEY));
+          } catch (e) {
+            return false;
+          }
+        }
+
+        updateHomeScreenState() {
+          const hasSave = this.hasSavedProgress();
+          const summary = document.getElementById('homeSaveSummary');
+          const newGameBtn = document.getElementById('homeNewGameBtn');
+          const actObj = ACTS[this.state.act - 1] || ACTS[0];
+
+          if (hasSave) {
+            summary.classList.remove('hidden');
+            newGameBtn.classList.remove('hidden');
+            document.getElementById('homeSaveAct').textContent = `Acte ${actObj.id} (${actObj.name})`;
+            document.getElementById('homeSaveCoins').textContent = `${this.formatNum(this.state.totalCoins)} 💰`;
+            document.getElementById('homeSaveGold').textContent = `${this.formatNum(this.state.prestigeGold)} ✨`;
+          } else {
+            summary.classList.add('hidden');
+            newGameBtn.classList.add('hidden');
+          }
+        }
+
+        openHomeScreen() {
+          this.updateHomeScreenState();
+          document.getElementById('homeScreen').classList.remove('hidden');
+          this.sfx.click();
+        }
+
+        enterGameFromHome(startFresh = false) {
+          if (startFresh) {
+            this.resetGame();
+            this.saveGame(false);
+          } else {
+            this.saveGame(false);
+          }
+          document.getElementById('homeScreen').classList.add('hidden');
+          this.sfx.fanfare();
+        }
+
+        resetGame() {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          this.state = this.defaultState();
+          this.boostTimer = 0;
+          this.stopRush(false);
+          this.generateContracts();
+          this.recomputeModifiers();
+          this.renderAll();
+          this.updateHomeScreenState();
+          this.toast('🔄 Nouvelle partie lancée. Bon pressage !');
+        }
+
+        recomputeModifiers() {
+          const mods = {
+            clickBase: 1,
+            clickMult: 1,
+            prodMult: 1,
+            sellMult: 1,
+            rushMult: 1
+          };
+
+          for (const upgId of this.state.upgrades) {
+            const upg = UPGRADES.find((u) => u.id === upgId);
+            if (upg && typeof upg.effect === 'function') {
+              upg.effect(mods);
+            }
+          }
+
+          // Bonus permanent des Zestes d'Or (+8% chacun) et Succès (+2% chacun)
+          const prestigeFactor = 1 + this.state.prestigeGold * 0.08;
+          const achFactor = 1 + this.state.achievements.length * 0.02;
+          const boostFactor = this.boostTimer > 0 ? 2.0 : 1.0;
+
+          this.mods = {
+            ...mods,
+            totalProdMult: mods.prodMult * prestigeFactor * achFactor * boostFactor,
+            totalClickMult: mods.clickMult * prestigeFactor * achFactor * boostFactor,
+            totalSellMult: mods.sellMult * prestigeFactor
+          };
+        }
+
+        getProductionPerSec() {
+          let lemonsSec = 0;
+          let coinsSec = 0;
+          for (const g of GENERATORS) {
+            const c = this.state.counts[g.id] || 0;
+            if (c > 0) {
+              lemonsSec += c * g.lemonsSec;
+              coinsSec += c * g.coinsSec;
+            }
+          }
+          return {
+            lemonsSec: lemonsSec * this.mods.totalProdMult,
+            coinsSec: coinsSec * this.mods.totalProdMult
+          };
+        }
+
+        getClickLemons() {
+          return Math.max(1, Math.round(this.mods.clickBase * this.mods.totalClickMult));
+        }
+
+        getGeneratorCost(gen, qty = 1) {
+          const owned = this.state.counts[gen.id] || 0;
+          let total = 0;
+          for (let i = 0; i < qty; i++) {
+            total += Math.floor(gen.baseCost * Math.pow(gen.mult, owned + i));
+          }
+          return total;
+        }
+
+        getUnitMarketPrice() {
+          return +(this.marketPrice * this.marketEvent.mult * this.mods.totalSellMult).toFixed(2);
+        }
+
+        getPrestigeGain() {
+          // 1 Zeste d'Or tous les 50 000 pièces cumulées (racine douce pour progression longue)
+          const raw = Math.floor(Math.pow(this.state.totalCoins / 50000, 0.58));
+          return Math.max(0, raw - this.state.prestigeGold);
+        }
+
+        getNextPrestigeThreshold() {
+          const nextRank = this.state.prestigeGold + 1;
+          return Math.ceil(50000 * Math.pow(nextRank, 1 / 0.58));
+        }
+
+        addLog(msg) {
+          this.state.humorLog.unshift(msg);
+          if (this.state.humorLog.length > 20) {
+            this.state.humorLog.pop();
+          }
+          this.renderHumorLog();
+        }
+
+        toast(msg) {
+          const container = document.getElementById('toastContainer');
+          const el = document.createElement('div');
+          el.className = 'pop-in toon-box rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 bg-yellow-200';
+          el.textContent = msg;
+          container.appendChild(el);
+          setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.25s ease';
+            setTimeout(() => el.remove(), 260);
+          }, 2600);
+        }
+
+        // --- ACTIONS DE JEU ---
+        harvestLemon() {
+          const gained = this.getClickLemons();
+          this.state.lemons += gained;
+          this.state.totalLemons += gained;
+          this.state.clicks += 1;
+          this.sfx.click();
+          this.checkAchievements();
+          this.renderHUD();
+        }
+
+        squeezeAndSell() {
+          const toSqueeze = Math.min(this.state.lemons, Math.max(10, Math.floor(this.getClickLemons() * 3)));
+          if (toSqueeze <= 0) {
+            this.toast('Récolte d\'abord des citrons avant de presser ! 🍋');
+            this.sfx.bad();
+            return;
+          }
+          this.state.lemons -= toSqueeze;
+          const earned = Math.max(1, Math.round(toSqueeze * this.getUnitMarketPrice()));
+          this.state.coins += earned;
+          this.state.totalCoins += earned;
+          this.sfx.coin();
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        buyGenerator(genId, qty) {
+          const gen = GENERATORS.find((g) => g.id === genId);
+          if (!gen || gen.act > this.state.act) return;
+          const cost = this.getGeneratorCost(gen, qty);
+          if (this.state.coins < cost) {
+            this.sfx.bad();
+            return;
+          }
+          this.state.coins -= cost;
+          this.state.counts[gen.id] = (this.state.counts[gen.id] || 0) + qty;
+          this.sfx.buy();
+          this.addLog(`${gen.icon} +${qty} ${gen.name} ! ${gen.joke}`);
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        buyUpgrade(upgId) {
+          if (this.state.upgrades.includes(upgId)) return;
+          const upg = UPGRADES.find((u) => u.id === upgId);
+          if (!upg || this.state.coins < upg.cost) {
+            this.sfx.bad();
+            return;
+          }
+          this.state.coins -= upg.cost;
+          this.state.upgrades.push(upg.id);
+          this.recomputeModifiers();
+          this.sfx.fanfare();
+          this.addLog(`🔬 Invention débloquée : ${upg.icon} ${upg.name} !`);
+          this.toast(`🔬 ${upg.name} activé !`);
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        advanceAct() {
+          if (this.state.act >= ACTS.length) return;
+          const currentAct = ACTS[this.state.act - 1];
+          if (this.state.totalCoins < currentAct.goalCoins) return;
+
+          this.state.act += 1;
+          const nextAct = ACTS[this.state.act - 1];
+          this.sfx.fanfare();
+          this.addLog(`🚀 ACTE ${nextAct.id} DÉBLOQUÉ : ${nextAct.name} !`);
+          this.toast(`🚀 Bienvenue dans : ${nextAct.name} !`);
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        sellMarketLemons(fraction) {
+          const amt = Math.floor(this.state.lemons * fraction);
+          if (amt <= 0) {
+            this.toast('Pas assez de citrons en stock !');
+            this.sfx.bad();
+            return;
+          }
+          this.state.lemons -= amt;
+          const coinsEarned = Math.max(1, Math.round(amt * this.getUnitMarketPrice()));
+          this.state.coins += coinsEarned;
+          this.state.totalCoins += coinsEarned;
+          this.sfx.coin();
+          this.toast(`💰 Vendu ${this.formatNum(amt)} 🍋 pour +${this.formatNum(coinsEarned)} Pièces Zest !`);
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        generateContracts() {
+          const scale = Math.max(1, Math.pow(12, this.state.act - 1));
+          this.contracts = [
+            {
+              id: 'c1',
+              title: 'Client Râleur du Coin',
+              desc: `Livre ${this.formatNum(40 * scale)} citrons pour calmer sa mauvaise humeur.`,
+              needLemons: 40 * scale,
+              rewardCoins: 180 * scale
+            },
+            {
+              id: 'c2',
+              title: 'Pâtissier Pressé',
+              desc: `Livre ${this.formatNum(160 * scale)} citrons pour une tarte géante.`,
+              needLemons: 160 * scale,
+              rewardCoins: 750 * scale
+            },
+            {
+              id: 'c3',
+              title: 'Festival de la Limonade',
+              desc: `Livre ${this.formatNum(600 * scale)} citrons et reçois un boost +100% (15s).`,
+              needLemons: 600 * scale,
+              rewardCoins: 2900 * scale,
+              grantBoost: true
+            }
+          ];
+        }
+
+        fulfillContract(contractId) {
+          const idx = this.contracts.findIndex((c) => c.id === contractId);
+          if (idx === -1) return;
+          const c = this.contracts[idx];
+          if (this.state.lemons < c.needLemons) {
+            this.sfx.bad();
+            return;
+          }
+          this.state.lemons -= c.needLemons;
+          this.state.coins += c.rewardCoins;
+          this.state.totalCoins += c.rewardCoins;
+          if (c.grantBoost) {
+            this.boostTimer = Math.max(this.boostTimer, 15);
+            this.recomputeModifiers();
+          }
+          this.sfx.fanfare();
+          this.toast(`📋 Contrat honoré : +${this.formatNum(c.rewardCoins)} 💰 !`);
+
+          // Remplace par un nouveau contrat mis à l'échelle
+          const scale = Math.max(1, Math.pow(12, this.state.act - 1));
+          this.contracts[idx] = {
+            ...c,
+            needLemons: Math.round(c.needLemons * 1.45),
+            rewardCoins: Math.round(c.rewardCoins * 1.5),
+            desc: c.grantBoost
+              ? `Livre ${this.formatNum(Math.round(c.needLemons * 1.45))} citrons pour un boost +100% (15s).`
+              : `Livre ${this.formatNum(Math.round(c.needLemons * 1.45))} citrons pour ${c.title}.`
+          };
+          this.checkAchievements();
+          this.renderAll();
+        }
+
+        doPrestige() {
+          const gain = this.getPrestigeGain();
+          if (gain <= 0) return;
+
+          const keepGold = this.state.prestigeGold + gain;
+          const keepPrestiges = this.state.prestiges + 1;
+          const keepTotalCoins = this.state.totalCoins;
+          const keepTotalLemons = this.state.totalLemons;
+          const keepClicks = this.state.clicks;
+          const keepRushes = this.state.rushesPlayed;
+          const keepPlaySeconds = this.state.playSeconds;
+          const keepAchievements = [...this.state.achievements];
+
+          const fresh = this.defaultState();
+          this.state = {
+            ...fresh,
+            prestigeGold: keepGold,
+            prestiges: keepPrestiges,
+            totalCoins: keepTotalCoins,
+            totalLemons: keepTotalLemons,
+            clicks: keepClicks,
+            rushesPlayed: keepRushes,
+            playSeconds: keepPlaySeconds,
+            achievements: keepAchievements,
+            humorLog: [
+              `✨ Pressage Suprême #${keepPrestiges} ! Tu gagnes +${gain} Zeste(s) d'Or permanents !`
+            ]
+          };
+
+          this.boostTimer = 0;
+          this.stopRush(false);
+          this.generateContracts();
+          this.recomputeModifiers();
+          this.checkAchievements();
+          this.sfx.fanfare();
+          this.toast(`✨ +${gain} Zeste(s) d'Or ! L'empire repart plus fort !`);
+          this.renderAll();
+        }
+
+        checkAchievements() {
+          let newlyUnlocked = false;
+          for (const ach of ACHIEVEMENTS) {
+            if (!this.state.achievements.includes(ach.id) && ach.check(this.state)) {
+              this.state.achievements.push(ach.id);
+              newlyUnlocked = true;
+              this.addLog(`🏆 Succès débloqué : ${ach.name} (+2% prod) !`);
+              this.toast(`🏆 Succès : ${ach.name} !`);
+            }
+          }
+          if (newlyUnlocked) {
+            this.recomputeModifiers();
+            this.renderAchievements();
+          }
+        }
+
+        // --- MINI-JEU : RUSH DE PRESSAGE (12s) ---
+        startRush() {
+          if (this.rushActive) return;
+          this.rushActive = true;
+          this.rushTimeLeft = 12;
+          this.rushScore = 0;
+          this.rushSpawnTimer = 0.1;
+          this.rushTargets = [];
+          this.state.rushesPlayed += 1;
+
+          document.getElementById('rushIdlePlaceholder').classList.add('hidden');
+          document.getElementById('rushHudOverlay').classList.remove('hidden');
+          document.getElementById('startRushBtn').disabled = true;
+          document.getElementById('rushTimer').textContent = '12.0';
+          document.getElementById('rushScore').textContent = '0';
+          this.sfx.click();
+          this.checkAchievements();
+        }
+
+        updateRush(dt) {
+          if (!this.rushActive) return;
+          this.rushTimeLeft -= dt;
+          document.getElementById('rushTimer').textContent = Math.max(0, this.rushTimeLeft).toFixed(1);
+
+          this.rushSpawnTimer -= dt;
+          if (this.rushSpawnTimer <= 0) {
+            this.spawnRushTarget();
+            this.rushSpawnTimer = 0.34 + Math.random() * 0.22;
+          }
+
+          const arena = document.getElementById('rushArena');
+          const h = arena.clientHeight || 176;
+
+          for (let i = this.rushTargets.length - 1; i >= 0; i--) {
+            const t = this.rushTargets[i];
+            t.age += dt;
+            t.y += t.vy * dt;
+            t.el.style.top = `${t.y}px`;
+            t.el.style.left = `${t.x}px`;
+
+            if (t.y > h + 30 || t.age > 3.2) {
+              t.el.remove();
+              this.rushTargets.splice(i, 1);
+            }
+          }
+
+          if (this.rushTimeLeft <= 0) {
+            this.stopRush(true);
+          }
+        }
+
+        spawnRushTarget() {
+          const arena = document.getElementById('rushArena');
+          const w = Math.max(120, arena.clientWidth - 48);
+          const r = Math.random();
+          let kind = 'lemon';
+          let emoji = '🍋';
+          let pts = Math.max(2, Math.round(this.getClickLemons() * 1.5 * this.mods.rushMult));
+
+          if (r < 0.22) {
+            kind = 'bad';
+            emoji = Math.random() < 0.5 ? '🌶️' : '🤢';
+            pts = -Math.max(1, Math.round(pts * 0.6));
+          } else if (r < 0.42) {
+            kind = 'gold';
+            emoji = '✨🍋';
+            pts = Math.round(pts * 2.5);
+          }
+
+          const x = 12 + Math.random() * w;
+          const y = -34;
+          const vy = 65 + Math.random() * 65;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = emoji;
+          btn.className = 'absolute z-10 w-11 h-11 rounded-2xl bg-white/95 border-2 border-slate-900 shadow-[0_3px_0_#0f172a] flex items-center justify-center text-xl cursor-pointer active:scale-90';
+          btn.style.left = `${x}px`;
+          btn.style.top = `${y}px`;
+
+          const targetObj = { x, y, vy, age: 0, pts, kind, el: btn };
+          btn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            if (!this.rushActive) return;
+            if (kind === 'bad') {
+              this.sfx.bad();
+              this.rushScore = Math.max(0, this.rushScore + pts);
+            } else {
+              this.sfx.coin();
+              this.rushScore += pts;
+            }
+            document.getElementById('rushScore').textContent = this.formatNum(this.rushScore);
+            btn.remove();
+            const idx = this.rushTargets.indexOf(targetObj);
+            if (idx !== -1) this.rushTargets.splice(idx, 1);
+          });
+
+          arena.appendChild(btn);
+          this.rushTargets.push(targetObj);
+        }
+
+        stopRush(award) {
+          this.rushActive = false;
+          for (const t of this.rushTargets) {
+            t.el.remove();
+          }
+          this.rushTargets = [];
+
+          document.getElementById('rushHudOverlay').classList.add('hidden');
+          document.getElementById('rushIdlePlaceholder').classList.remove('hidden');
+          document.getElementById('startRushBtn').disabled = false;
+
+          if (award && this.rushScore > 0) {
+            this.state.lemons += this.rushScore;
+            this.state.totalLemons += this.rushScore;
+            this.boostTimer = Math.max(this.boostTimer, 10);
+            this.recomputeModifiers();
+            this.sfx.fanfare();
+            this.toast(`⚡ Rush terminé : +${this.formatNum(this.rushScore)} 🍋 et Boost x2 pendant 10s !`);
+            this.checkAchievements();
+            this.renderAll();
+          }
+        }
+
+        // --- BOUCLE PRINCIPALE ---
+        loop(now) {
+          const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
+          this.lastFrame = now;
+
+          this.state.playSeconds += dt;
+
+          // Production passive
+          const prod = this.getProductionPerSec();
+          if (prod.lemonsSec > 0) {
+            const dl = prod.lemonsSec * dt;
+            this.state.lemons += dl;
+            this.state.totalLemons += dl;
+          }
+          if (prod.coinsSec > 0) {
+            const dc = prod.coinsSec * dt;
+            this.state.coins += dc;
+            this.state.totalCoins += dc;
+          }
+
+          if (this.boostTimer > 0) {
+            this.boostTimer = Math.max(0, this.boostTimer - dt);
+            if (this.boostTimer === 0) {
+              this.recomputeModifiers();
+            }
+          }
+
+          // Marché du zeste
+          this.marketTimer -= dt;
+          if (this.marketTimer <= 0) {
+            this.marketTimer = 25;
+            this.marketPrice = +(0.75 + Math.random() * 0.95).toFixed(2);
+            this.marketEvent = MARKET_EVENTS[Math.floor(Math.random() * MARKET_EVENTS.length)];
+            this.renderMarket();
+          } else {
+            const cdEl = document.getElementById('marketCountdown');
+            if (cdEl) cdEl.textContent = `${Math.ceil(this.marketTimer)}s`;
+          }
+
+          // Mini-jeu Rush
+          this.updateRush(dt);
+
+          // Répliques humoristiques périodiques
+          this.humorTimer -= dt;
+          if (this.humorTimer <= 0) {
+            this.humorTimer = 16;
+            const q = HUMOR_QUOTES[Math.floor(Math.random() * HUMOR_QUOTES.length)];
+            document.getElementById('humorTicker').textContent = q;
+          }
+
+          // Sauvegarde automatique toutes les 10 secondes
+          this.saveTimer -= dt;
+          if (this.saveTimer <= 0) {
+            this.saveTimer = 10;
+            this.saveGame(false);
+          }
+
+          this.checkAchievements();
+          this.renderHUD();
+          requestAnimationFrame((t) => this.loop(t));
+        }
+
+        // --- RENDU INTERFACE ---
+        formatNum(n) {
+          if (!Number.isFinite(n)) return '0';
+          const abs = Math.abs(n);
+          if (abs >= 1e9) return (n / 1e9).toFixed(2) + 'Md';
+          if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+          if (abs >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+          return Math.floor(n).toLocaleString('fr-FR');
+        }
+
+        formatTime(sec) {
+          const total = Math.floor(sec);
+          const m = Math.floor(total / 60);
+          const s = total % 60;
+          return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        renderAll() {
+          document.body.setAttribute('data-act', String(this.state.act));
+          this.renderHUD();
+          this.renderActs();
+          this.renderGenerators();
+          this.renderUpgrades();
+          this.renderMarket();
+          this.renderContracts();
+          this.renderPrestigeAndAchievements();
+          this.renderHumorLog();
+        }
+
+        renderHUD() {
+          const actObj = ACTS[this.state.act - 1];
+          const prod = this.getProductionPerSec();
+
+          document.getElementById('actBadge').textContent = `Acte ${actObj.id}/4 : ${actObj.name}`;
+          document.getElementById('hudLemons').textContent = this.formatNum(this.state.lemons);
+          document.getElementById('hudCoins').textContent = this.formatNum(this.state.coins);
+          document.getElementById('hudRates').textContent = `+${this.formatNum(prod.lemonsSec)} 🍋/s • +${this.formatNum(prod.coinsSec)} 💰/s`;
+          document.getElementById('hudPrestige').textContent = this.formatNum(this.state.prestigeGold);
+          document.getElementById('hudPlayTime').textContent = this.formatTime(this.state.playSeconds);
+          document.getElementById('totalCoinsEver').textContent = this.formatNum(this.state.totalCoins);
+
+          document.getElementById('harvestPowerLabel').textContent = `+${this.formatNum(this.getClickLemons())} Citron / clic`;
+          document.getElementById('squeezePowerLabel').textContent = `Cours : ${this.getUnitMarketPrice().toFixed(2)} 💰 / 🍋`;
+
+          const boostBadge = document.getElementById('boostStatusBadge');
+          if (this.boostTimer > 0) {
+            boostBadge.classList.remove('hidden');
+            boostBadge.textContent = `BOOST x2 (${Math.ceil(this.boostTimer)}s)`;
+          } else {
+            boostBadge.classList.add('hidden');
+          }
+
+          // Progression vers l'acte suivant
+          const advanceBtn = document.getElementById('advanceActBtn');
+          if (this.state.act < ACTS.length) {
+            const pct = Math.min(100, Math.round((this.state.totalCoins / actObj.goalCoins) * 100));
+            document.getElementById('actProgressBar').style.width = `${pct}%`;
+            document.getElementById('actObjectiveText').textContent = `${actObj.goalLabel} (${pct}%)`;
+            if (this.state.totalCoins >= actObj.goalCoins) {
+              advanceBtn.classList.remove('hidden');
+            } else {
+              advanceBtn.classList.add('hidden');
+            }
+          } else {
+            document.getElementById('actProgressBar').style.width = '100%';
+            document.getElementById('actObjectiveText').textContent = '🌌 Acte Final débloqué ! Continue de faire grandir ton Empire ou active le Prestige !';
+            advanceBtn.classList.add('hidden');
+          }
+        }
+
+        renderActs() {
+          const strip = document.getElementById('actsStrip');
+          strip.innerHTML = '';
+          ACTS.forEach((a) => {
+            const unlocked = a.id <= this.state.act;
+            const current = a.id === this.state.act;
+            const card = document.createElement('div');
+            card.className = `rounded-2xl border-2 border-slate-900 p-2.5 text-xs ${
+              current ? 'bg-yellow-200' : unlocked ? 'bg-white' : 'bg-slate-100/70 opacity-65'
+            }`;
+            card.innerHTML = `
+              <div class="font-cartoon font-bold text-slate-900 flex items-center justify-between">
+                <span>${a.icon} Acte ${a.id}</span>
+                <span>${unlocked ? (current ? 'Actif' : '✓') : '🔒'}</span>
+              </div>
+              <div class="font-bold text-slate-800 truncate mt-0.5">${a.name}</div>
+            `;
+            strip.appendChild(card);
+          });
+        }
+
+        renderGenerators() {
+          const list = document.getElementById('generatorsList');
+          list.innerHTML = '';
+
+          GENERATORS.forEach((g) => {
+            const unlocked = g.act <= this.state.act;
+            const owned = this.state.counts[g.id] || 0;
+            const cost = this.getGeneratorCost(g, this.buyQty);
+            const canAfford = unlocked && this.state.coins >= cost;
+
+            const card = document.createElement('div');
+            card.className = `rounded-2xl border-2.5 border-slate-900 p-3 flex flex-col justify-between gap-2 ${
+              unlocked ? 'bg-amber-50/75' : 'bg-slate-100/80 opacity-65'
+            }`;
+
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl w-10 h-10 rounded-xl bg-white border-2 border-slate-900 flex items-center justify-center shrink-0">${unlocked ? g.icon : '🔒'}</span>
+                  <div>
+                    <div class="font-cartoon text-sm sm:text-base font-bold text-slate-900 leading-tight">${g.name}</div>
+                    <div class="text-[11px] font-bold text-emerald-700">
+                      +${this.formatNum(g.lemonsSec * this.mods.totalProdMult)} 🍋/s • +${this.formatNum(g.coinsSec * this.mods.totalProdMult)} 💰/s
+                    </div>
+                  </div>
+                </div>
+                <span class="font-cartoon text-sm font-bold px-2 py-0.5 rounded-lg bg-white border-2 border-slate-900">x${owned}</span>
+              </div>
+
+              <p class="text-[11px] font-medium text-slate-600 line-clamp-1">${unlocked ? g.joke : `Déblocable à l'Acte ${g.act}`}</p>
+
+              <button type="button" class="toon-btn ${canAfford ? 'btn-lemon' : 'bg-white'} w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between cursor-pointer" ${!canAfford ? 'disabled' : ''}>
+                <span>Acheter x${this.buyQty}</span>
+                <span>${this.formatNum(cost)} 💰</span>
+              </button>
+            `;
+
+            const btn = card.querySelector('button');
+            btn.addEventListener('click', () => this.buyGenerator(g.id, this.buyQty));
+            list.appendChild(card);
+          });
+        }
+
+        renderUpgrades() {
+          const list = document.getElementById('upgradesList');
+          list.innerHTML = '';
+
+          const remaining = UPGRADES.filter((u) => !this.state.upgrades.includes(u.id)).length;
+          document.getElementById('upgradesCountBadge').textContent = String(remaining);
+
+          UPGRADES.forEach((u) => {
+            const owned = this.state.upgrades.includes(u.id);
+            const canAfford = !owned && this.state.coins >= u.cost;
+
+            const card = document.createElement('div');
+            card.className = `rounded-2xl border-2.5 border-slate-900 p-3.5 flex flex-col justify-between gap-2.5 ${
+              owned ? 'bg-emerald-100/80' : 'bg-white'
+            }`;
+
+            card.innerHTML = `
+              <div class="flex items-start gap-2.5">
+                <span class="text-2xl w-10 h-10 rounded-xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center shrink-0">${u.icon}</span>
+                <div>
+                  <div class="font-cartoon text-base font-bold text-slate-900 leading-tight">${u.name}</div>
+                  <p class="text-xs font-semibold text-slate-600 mt-0.5">${u.desc}</p>
+                </div>
+              </div>
+
+              ${
+                owned
+                  ? `<div class="text-center py-1.5 rounded-xl bg-emerald-200 border-2 border-slate-900 text-xs font-extrabold text-emerald-950">✓ Invention active</div>`
+                  : `<button type="button" class="toon-btn ${canAfford ? 'btn-lemon' : 'bg-slate-100'} w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-between cursor-pointer" ${!canAfford ? 'disabled' : ''}>
+                      <span>Débloquer</span>
+                      <span>${this.formatNum(u.cost)} 💰</span>
+                    </button>`
+              }
+            `;
+
+            if (!owned) {
+              card.querySelector('button').addEventListener('click', () => this.buyUpgrade(u.id));
+            }
+            list.appendChild(card);
+          });
+        }
+
+        renderMarket() {
+          const price = this.getUnitMarketPrice();
+          document.getElementById('marketPriceDisplay').textContent = `${price.toFixed(2)} 💰 / 🍋`;
+          document.getElementById('marketEventBanner').textContent = this.marketEvent.text;
+          document.getElementById('marketStockDisplay').textContent = `${this.formatNum(this.state.lemons)} 🍋`;
+          document.getElementById('marketCountdown').textContent = `${Math.ceil(this.marketTimer)}s`;
+        }
+
+        renderContracts() {
+          const list = document.getElementById('contractsList');
+          list.innerHTML = '';
+
+          this.contracts.forEach((c) => {
+            const ok = this.state.lemons >= c.needLemons;
+            const box = document.createElement('div');
+            box.className = 'rounded-2xl border-2 border-slate-900 bg-amber-50/80 p-3 flex flex-col gap-2';
+            box.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-cartoon text-sm font-bold text-slate-900">${c.title}</span>
+                <span class="font-cartoon text-xs font-bold px-2 py-0.5 rounded-full bg-yellow-300 border border-slate-900">+${this.formatNum(c.rewardCoins)} 💰</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-600">${c.desc}</p>
+              <button type="button" class="toon-btn ${ok ? 'btn-lemon' : 'bg-white'} w-full py-1.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer" ${!ok ? 'disabled' : ''}>
+                Livrer (${this.formatNum(c.needLemons)} 🍋)
+              </button>
+            `;
+            box.querySelector('button').addEventListener('click', () => this.fulfillContract(c.id));
+            list.appendChild(box);
+          });
+        }
+
+        renderPrestigeAndAchievements() {
+          const gain = this.getPrestigeGain();
+          const totalBonusPct = this.state.prestigeGold * 8 + this.state.achievements.length * 2;
+
+          document.getElementById('prestigeCurrentGold').textContent = `${this.formatNum(this.state.prestigeGold)} ✨`;
+          document.getElementById('prestigeBonusPct').textContent = `+${totalBonusPct}%`;
+          document.getElementById('prestigeGainPreview').textContent = `+${this.formatNum(gain)} ✨`;
+          document.getElementById('prestigeNextThreshold').textContent = this.formatNum(this.getNextPrestigeThreshold());
+
+          const pBtn = document.getElementById('doPrestigeBtn');
+          pBtn.disabled = gain <= 0;
+
+          document.getElementById('statClicks').textContent = this.formatNum(this.state.clicks);
+          document.getElementById('statTotalLemons').textContent = this.formatNum(this.state.totalLemons);
+          document.getElementById('statRushes').textContent = this.formatNum(this.state.rushesPlayed);
+          document.getElementById('statPrestiges').textContent = this.formatNum(this.state.prestiges);
+
+          this.renderAchievements();
+        }
+
+        renderAchievements() {
+          const list = document.getElementById('achievementsList');
+          list.innerHTML = '';
+          document.getElementById('achievementsProgressText').textContent = `${this.state.achievements.length} / ${ACHIEVEMENTS.length}`;
+
+          ACHIEVEMENTS.forEach((a) => {
+            const done = this.state.achievements.includes(a.id);
+            const item = document.createElement('div');
+            item.className = `rounded-2xl border-2 border-slate-900 p-2.5 text-xs ${
+              done ? 'bg-amber-200/85' : 'bg-slate-100 opacity-70'
+            }`;
+            item.innerHTML = `
+              <div class="font-cartoon text-sm font-bold text-slate-900 flex items-center justify-between">
+                <span>${done ? '🏆' : '🔒'} ${a.name}</span>
+                <span class="text-[11px] font-extrabold text-emerald-800">+2%</span>
+              </div>
+              <p class="text-[11px] font-semibold text-slate-700 mt-0.5">${a.desc}</p>
+            `;
+            list.appendChild(item);
+          });
+        }
+
+        renderHumorLog() {
+          const log = document.getElementById('humorLog');
+          log.innerHTML = '';
+          this.state.humorLog.forEach((line) => {
+            const p = document.createElement('p');
+            p.className = 'bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5';
+            p.textContent = line;
+            log.appendChild(p);
+          });
+        }
+
+        bindUI() {
+          // Onglets
+          document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const tab = btn.getAttribute('data-tab');
+              this.activeTab = tab;
+              document.querySelectorAll('.tab-btn').forEach((b) => {
+                const isCur = b.getAttribute('data-tab') === tab;
+                b.classList.toggle('btn-lemon', isCur);
+                b.classList.toggle('bg-white', !isCur);
+              });
+              document.querySelectorAll('.tab-panel').forEach((panel) => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+              });
+              this.sfx.click();
+            });
+          });
+
+          // Quantité d'achat x1 / x10
+          document.querySelectorAll('.buy-qty-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.buyQty = parseInt(btn.getAttribute('data-buy-qty'), 10) || 1;
+              document.querySelectorAll('.buy-qty-btn').forEach((b) => {
+                const active = parseInt(b.getAttribute('data-buy-qty'), 10) === this.buyQty;
+                b.classList.toggle('btn-lemon', active);
+                b.classList.toggle('bg-white', !active);
+              });
+              this.renderGenerators();
+              this.sfx.click();
+            });
+          });
+
+          document.getElementById('harvestLemonBtn').addEventListener('click', () => this.harvestLemon());
+          document.getElementById('squeezeLemonBtn').addEventListener('click', () => this.squeezeAndSell());
+          document.getElementById('advanceActBtn').addEventListener('click', () => this.advanceAct());
+          document.getElementById('startRushBtn').addEventListener('click', () => this.startRush());
+
+          document.getElementById('sell10LemonsBtn').addEventListener('click', () => {
+            const amt = Math.min(this.state.lemons, 10);
+            if (amt <= 0) return this.toast('Aucun citron à vendre !');
+            this.state.lemons -= amt;
+            const earned = Math.max(1, Math.round(amt * this.getUnitMarketPrice()));
+            this.state.coins += earned;
+            this.state.totalCoins += earned;
+            this.sfx.coin();
+            this.toast(`💰 Vendu ${amt} 🍋 pour +${this.formatNum(earned)} 💰 !`);
+            this.renderAll();
+          });
+
+          document.getElementById('sellHalfLemonsBtn').addEventListener('click', () => this.sellMarketLemons(0.5));
+          document.getElementById('sellAllLemonsBtn').addEventListener('click', () => this.sellMarketLemons(1.0));
+          document.getElementById('doPrestigeBtn').addEventListener('click', () => this.doPrestige());
+
+          document.getElementById('homePlayBtn').addEventListener('click', () => this.enterGameFromHome(false));
+          document.getElementById('homeNewGameBtn').addEventListener('click', () => this.enterGameFromHome(true));
+          document.getElementById('homeOpenBtn').addEventListener('click', () => this.openHomeScreen());
+
+          const toggleMute = () => {
+            this.sfx.muted = !this.sfx.muted;
+            document.getElementById('soundIcon').textContent = this.sfx.muted ? '🔇' : '🔊';
+            if (!this.sfx.muted) this.sfx.click();
+          };
+
+          document.getElementById('soundToggleBtn').addEventListener('click', toggleMute);
+
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'm' || e.key === 'M') {
+              toggleMute();
+            }
+          });
+
+          document.getElementById('saveNowBtn').addEventListener('click', () => {
+            this.saveGame(true);
+            this.sfx.coin();
+          });
+
+          // Reset sécurisé par double clic
+          const resetBtn = document.getElementById('resetBtn');
+          const resetLabel = document.getElementById('resetLabel');
+          resetBtn.addEventListener('click', () => {
+            if (!this.resetConfirmPending) {
+              this.resetConfirmPending = true;
+              resetLabel.textContent = 'Confirmer ?';
+              resetBtn.classList.add('bg-rose-500', 'text-white');
+              this.resetConfirmTimeout = setTimeout(() => {
+                this.resetConfirmPending = false;
+                resetLabel.textContent = 'Reset';
+                resetBtn.classList.remove('bg-rose-500', 'text-white');
+              }, 3500);
+            } else {
+              clearTimeout(this.resetConfirmTimeout);
+              this.resetConfirmPending = false;
+              resetLabel.textContent = 'Reset';
+              resetBtn.classList.remove('bg-rose-500', 'text-white');
+              this.resetGame();
+            }
+          });
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        new LemonEmpireGame();
+      });
+    })();
+  </script>
+</body>
+</html>
